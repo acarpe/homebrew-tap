@@ -49,7 +49,7 @@ The herdrup apps connect over SSH. On the Mac, turn on Remote Login (System Sett
 
 ## Maintenance
 
-- `.github/workflows/bump-herdrup.yml` runs daily at 05:23 UTC. It runs `bin/bump-herdrup`, which reads the fork's [preview manifest](https://raw.githubusercontent.com/jerryfane/herdr/master/distribution/preview.json) and rewrites the version, URLs and checksums. When the build changed, the job runs `brew style`, `brew audit`, `brew install` and `brew test` on macOS, and commits only if all of them pass. A failed run sends an email.
+- `.github/workflows/bump-herdrup.yml` runs daily at 05:23 UTC. It runs `bin/bump-herdrup`, which reads the fork's [preview manifest](https://raw.githubusercontent.com/jerryfane/herdr/master/distribution/preview.json) and rewrites the version, URLs and checksums. When the build changed, the job runs `brew style`, `brew audit`, `brew install` and `brew test` on macOS, and commits only if all of them pass. A failed run sends an email. Starting it by hand (`gh workflow run "bump herdrup"`) runs the checks even when there is no new build.
 - For a newer build right away, run `bin/bump-herdrup --push` in this repo, then `brew herdrup-update`.
 - `.github/workflows/tests.yml` runs `brew style` and `brew audit` on every push.
 

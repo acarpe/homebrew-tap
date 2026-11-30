@@ -1,0 +1,46 @@
+name: bump herdrup
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-herdrup
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Point the formula at the newest preview build
+        id: bump
+        run: python3 bin/bump-herdrup
+
+      - name: Lint, install and test the new build
+        if: steps.bump.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          brew trust --tap acarpe/tap
+          brew style acarpe/tap/herdrup
+          brew audit --strict --formula acarpe/tap/herdrup
+          brew install --formula acarpe/tap/herdrup
+          brew test acarpe/tap/herdrup
+
+      - name: Commit
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --only Formula/herdrup.rb -m "herdrup $VERSION"
+          git push

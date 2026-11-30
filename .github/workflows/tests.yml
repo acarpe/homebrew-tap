@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Style and audit every formula and cask
+        run: |
+          brew trust --tap acarpe/tap
+          brew style acarpe/tap
+          brew audit --strict --tap acarpe/tap
