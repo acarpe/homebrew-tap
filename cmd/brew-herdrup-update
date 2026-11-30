@@ -1,0 +1,41 @@
+#!/bin/bash
+#:  * `herdrup-update`
+#:
+#:  Upgrade the pinned `herdrup` formula on purpose, then pin it again.
+#:  The running herdr server keeps the old build until you restart it
+#:  from a terminal outside herdr: `herdr server stop && herdr`.
+
+set -euo pipefail
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  sed -n 's/^#:  \{0,1\}//p' "$0"
+  exit 0
+fi
+
+opt="$(brew --prefix)/opt/herdrup"
+if [[ ! -e "$opt" ]]; then
+  echo "herdrup is not installed. Install it with:" >&2
+  echo "  brew install acarpe/tap/herdrup && brew pin herdrup" >&2
+  exit 1
+fi
+
+installed_version() { basename "$(readlink "$opt")"; }
+
+before="$(installed_version)"
+brew update --quiet
+brew unpin herdrup 2>/dev/null || true
+trap 'brew pin herdrup' EXIT
+brew upgrade --formula acarpe/tap/herdrup
+after="$(installed_version)"
+
+if [[ "$before" == "$after" ]]; then
+  echo "herdrup $after is already the newest build (pinned)."
+  exit 0
+fi
+
+cat <<EOF
+herdrup $before -> $after (pinned again).
+The server still runs the old build. Restart it from a terminal outside
+herdr; this closes the agents and terminals running in herdr:
+  herdr server stop && herdr
+EOF
